@@ -1,0 +1,86 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX_VERTICES 6
+#define MAX_EDGES 9
+
+typedef struct {
+    int u;
+    int v;
+    int weight;
+} Edge;
+
+int parent[MAX_VERTICES];
+
+int find(int x) {
+    if (parent[x] == x) return x;
+    return parent[x] = find(parent[x]);
+}
+
+void unionSet(int a, int b) {
+    a = find(a);
+    b = find(b);
+    if (a < b) parent[b] = a;
+    else parent[a] = b;
+}
+
+int compare(const void* a, const void* b) {
+    Edge* e1 = (Edge*)a;
+    Edge* e2 = (Edge*)b;
+    return e1->weight - e2->weight;
+}
+
+void kruskal(Edge edges[], int edgeCount, int vertexCount) {
+    for (int i = 0; i < vertexCount; i++) {
+        parent[i] = i;
+    }
+
+    qsort(edges, edgeCount, sizeof(Edge), compare);
+
+    int selectedCount = 0;
+    int totalWeight = 0;
+
+    printf("=== SELF TEST 크루스칼 알고리즘 II 수행 과정 ===\n\n");
+
+    for (int i = 0; i < edgeCount; i++) {
+        int u = edges[i].u;
+        int v = edges[i].v;
+        int w = edges[i].weight;
+
+        if (find(u) != find(v)) {
+            unionSet(u, v);
+            selectedCount++;
+            totalWeight += w;
+            printf("[%d] 간선 (%c, %c) 삽입 (가중치: %d) -> 삽입한 간선 수: %d개\n",
+                   selectedCount, u + 'a', v + 'a', w, selectedCount);
+        } else {
+            printf("[-] 간선 (%c, %c) 제외 (가중치: %d) -> 사이클 형성\n",
+                   u + 'a', v + 'a', w);
+        }
+
+        if (selectedCount == vertexCount - 1) {
+            break;
+        }
+    }
+
+    printf("\n=== 최소 비용 신장 트리 완성 (총 가중치: %d) ===\n", totalWeight);
+}
+
+int main(void) {
+    Edge edges[MAX_EDGES] = {
+        {0, 1, 2},
+        {0, 3, 4},
+        {1, 2, 4},
+        {1, 3, 4},
+        {1, 4, 3},
+        {1, 5, 1},
+        {2, 5, 5},
+        {3, 4, 2},
+        {4, 5, 5}
+    };
+
+    kruskal(edges, MAX_EDGES, MAX_VERTICES);
+
+    return 0;
+}
+```[cite: 22]
