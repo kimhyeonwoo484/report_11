@@ -1,0 +1,59 @@
+#include <stdio.h>
+#include <stdbool.h>
+
+#define MAX_VERTICES 7
+#define INF 9999
+
+void prim(int graph[MAX_VERTICES][MAX_VERTICES], int startVertex) {
+    bool visited[MAX_VERTICES] = { false };
+    int selectedCount = 0;
+    int totalWeight = 0;
+
+    visited[startVertex] = true;
+
+    printf("=== 프림 알고리즘 수행 과정 (G10, 시작 정점: %c) ===\n\n", startVertex + 'A');
+
+    while (selectedCount < MAX_VERTICES - 1) {
+        int minWeight = INF;
+        int u = -1;
+        int v = -1;
+
+        for (int i = 0; i < MAX_VERTICES; i++) {
+            if (visited[i]) {
+                for (int j = 0; j < MAX_VERTICES; j++) {
+                    if (!visited[j] && graph[i][j] < minWeight) {
+                        minWeight = graph[i][j];
+                        u = i;
+                        v = j;
+                    }
+                }
+            }
+        }
+
+        if (u != -1 && v != -1) {
+            visited[v] = true;
+            selectedCount++;
+            totalWeight += minWeight;
+            printf("[%d] 간선 (%c, %c) 삽입 (가중치: %d) -> 삽입한 간선 수: %d개\n",
+                   selectedCount, u + 'A', v + 'A', minWeight, selectedCount);
+        }
+    }
+
+    printf("\n=== 최소 비용 신장 트리 완성 (총 가중치: %d) ===\n", totalWeight);
+}
+
+int main(void) {
+    int graph[MAX_VERTICES][MAX_VERTICES] = {
+        {   0,   3,  17,   6, INF, INF, INF },
+        {   3,   0, INF,   5, INF, INF,  12 },
+        {  17, INF,   0, INF,  10,   8, INF },
+        {   6,   5, INF,   0,   9, INF, INF },
+        { INF, INF,  10,   9,   0,   4,   2 },
+        { INF, INF,   8, INF,   4,   0,  14 },
+        { INF,  12, INF, INF,   2,  14,   0 }
+    };
+
+    prim(graph, 0);
+
+    return 0;
+}
